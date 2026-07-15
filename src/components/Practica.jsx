@@ -3,12 +3,14 @@ import { registrarIntento, obtenerProgreso } from '../lib/storage'
 import NumInput from './inputs/NumInput.jsx'
 import PolyInput from './inputs/PolyInput.jsx'
 import OpcionInput from './inputs/OpcionInput.jsx'
+import FracInput from './inputs/FracInput.jsx'
 
 function respuestaIncompleta(item, respuesta) {
   if (respuesta == null) return true
   if (item.input === 'poly') return respuesta.some((valor) => Number.isNaN(valor))
   if (item.input === 'num') return Number.isNaN(respuesta)
   if (item.input === 'punto') return respuesta.x == null || respuesta.y == null
+  if (item.input === 'frac') return Number.isNaN(respuesta.n) || Number.isNaN(respuesta.d)
   return false
 }
 
@@ -88,6 +90,7 @@ export default function Practica({ moduloId, generador, Ancla }) {
                 onChange={setRespuesta}
               />
             )}
+            {item.input === 'frac' && <FracInput key={item.id} onChange={setRespuesta} />}
           </div>
           <button
             className="boton boton-primario"
@@ -103,7 +106,7 @@ export default function Practica({ moduloId, generador, Ancla }) {
         <>
           <p className="mensaje-resultado correcto">Correcto.</p>
           <div className="ancla-feedback">
-            <Ancla modo="resuelto" params={item.params} />
+            <Ancla modo="resuelto" params={item.params} solucion={item.solucion} />
           </div>
           <button className="boton boton-primario" onClick={() => nuevoItem()}>
             Siguiente
@@ -120,6 +123,7 @@ export default function Practica({ moduloId, generador, Ancla }) {
               params={item.params}
               tipoError={resultado.tipoError}
               respuesta={respuesta}
+              solucion={item.solucion}
             />
           </div>
           {item.pasos && (

@@ -36,6 +36,6 @@ Este entorno no tiene `gh` CLI instalado, así que la creación del repo remoto 
 ## Estado
 
 - **Fase 0** — scaffold Vite + React 18, persistencia IndexedDB, tests con vitest. Listo.
-- **Fase 1** — núcleo (cadena, dominio, práctica genérica) + módulos ★ (5, 7, 9, 10). En construcción.
-- **Fase 2** — módulos 1, 2, 3, 4, 6, 8. Pendiente.
+- **Fase 1** — núcleo (cadena, dominio, práctica genérica) + módulos ★ (5, 7, 9, 10). Listo.
+- **Fase 2** — módulos 1, 2, 3, 4, 6, 8. Cadena completa (10/10) y funcional. Listo.
 - **Fase 3** — pulido final (textos, contraste, `prefers-reduced-motion`). Pendiente.

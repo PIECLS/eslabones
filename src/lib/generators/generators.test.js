@@ -1,4 +1,10 @@
 import { describe, it, expect } from 'vitest'
+import * as m01 from './m01_signos'
+import * as m02 from './m02_fracciones'
+import * as m03 from './m03_distributiva'
+import * as m04 from './m04_letra'
+import * as m06 from './m06_binomios'
+import * as m08 from './m08_despeje'
 import * as m05 from './m05_semejantes'
 import * as m07 from './m07_notables'
 import * as m09 from './m09_plano'
@@ -306,6 +312,334 @@ describe('m10_sistemas', () => {
   it('generar(tipoForzado) respeta el tipo pedido', () => {
     for (const tipo of ['sustitucion', 'reduccion', 'igualacion', 'clasificar', 'problema']) {
       expect(m10.generar(tipo).tipo).toBe(tipo)
+    }
+  })
+})
+
+describe('m01_signos', () => {
+  const TIPOS = ['suma', 'resta', 'mult', 'div']
+
+  it('mantiene a,b en [-9..9] sin cero para los cuatro tipos', () => {
+    for (let i = 0; i < 100; i++) {
+      for (const tipo of TIPOS) {
+        const { a, b } = m01.generar(tipo).params
+        expect(a).not.toBe(0)
+        expect(b).not.toBe(0)
+        expect(a).toBeGreaterThanOrEqual(-9)
+        expect(a).toBeLessThanOrEqual(9)
+        expect(b).toBeGreaterThanOrEqual(-9)
+        expect(b).toBeLessThanOrEqual(9)
+      }
+    }
+  })
+
+  it('div siempre da resultado entero', () => {
+    for (let i = 0; i < 100; i++) {
+      const item = m01.generar('div')
+      expect(Number.isInteger(item.solucion)).toBe(true)
+    }
+  })
+
+  it('valida respuestas correctas para los cuatro tipos', () => {
+    for (let i = 0; i < 50; i++) {
+      for (const tipo of TIPOS) {
+        const item = m01.generar(tipo)
+        expect(m01.validar(item, item.solucion)).toEqual({ correcto: true })
+      }
+    }
+  })
+
+  it('detecta no_invirtio_doble_negativo en resta con b negativo', () => {
+    const item = { tipo: 'resta', params: { a: 3, b: -5 }, solucion: 8 }
+    const resultado = m01.validar(item, -2) // 3 + (-5), sin invertir el signo
+    expect(resultado.correcto).toBe(false)
+    expect(resultado.tipoError).toBe('no_invirtio_doble_negativo')
+  })
+
+  it('no marca tipoError cuando b es positivo en la resta', () => {
+    const item = { tipo: 'resta', params: { a: 3, b: 5 }, solucion: -2 }
+    const resultado = m01.validar(item, 8)
+    expect(resultado.correcto).toBe(false)
+    expect(resultado.tipoError).toBeUndefined()
+  })
+
+  it('generar(tipoForzado) respeta el tipo pedido', () => {
+    for (const tipo of TIPOS) {
+      expect(m01.generar(tipo).tipo).toBe(tipo)
+    }
+  })
+})
+
+describe('m04_letra', () => {
+  it('evaluar mantiene rangos (a 2..5, b 1..9, v 2..9) y valida a*v+b', () => {
+    for (let i = 0; i < 100; i++) {
+      const item = m04.generar('evaluar')
+      const { a, b, v } = item.params
+      expect(a).toBeGreaterThanOrEqual(2)
+      expect(a).toBeLessThanOrEqual(5)
+      expect(b).toBeGreaterThanOrEqual(1)
+      expect(b).toBeLessThanOrEqual(9)
+      expect(v).toBeGreaterThanOrEqual(2)
+      expect(v).toBeLessThanOrEqual(9)
+      expect(item.solucion).toBe(a * v + b)
+      expect(m04.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('sumar_letras mantiene cantidad en 2..8 y valida el coeficiente', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m04.generar('sumar_letras')
+      expect(item.params.cantidad).toBeGreaterThanOrEqual(2)
+      expect(item.params.cantidad).toBeLessThanOrEqual(8)
+      expect(item.solucion).toBe(item.params.cantidad)
+      expect(m04.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('detecta concatenacion cuando la respuesta concatena a y v', () => {
+    const item = { tipo: 'evaluar', params: { a: 4, b: 5, v: 3 }, solucion: 17 }
+    const resultado = m04.validar(item, 43)
+    expect(resultado.correcto).toBe(false)
+    expect(resultado.tipoError).toBe('concatenacion')
+  })
+
+  it('generar(tipoForzado) respeta el tipo pedido', () => {
+    for (const tipo of ['evaluar', 'sumar_letras']) {
+      expect(m04.generar(tipo).tipo).toBe(tipo)
+    }
+  })
+})
+
+function mcdTest(a, b) {
+  return b === 0 ? a : mcdTest(b, a % b)
+}
+
+describe('m02_fracciones', () => {
+  it('simplificar: n/d con mcd>1, d<=12, y solucion totalmente reducida', () => {
+    for (let i = 0; i < 100; i++) {
+      const item = m02.generar('simplificar')
+      const { n, d } = item.params
+      expect(d).toBeLessThanOrEqual(12)
+      expect(mcdTest(n, d)).toBeGreaterThan(1)
+      expect(mcdTest(item.solucion.n, item.solucion.d)).toBe(1)
+      expect(m02.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('sumar_igual_den: mismo denominador, suma correcta', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m02.generar('sumar_igual_den')
+      const { n1, d1, n2, d2 } = item.params
+      expect(d1).toBe(d2)
+      expect(item.solucion).toEqual({ n: n1 + n2, d: d1 })
+      expect(m02.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('sumar_medio_cuarto: familia 1/2,1/4,3/4, resultado simplificado', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m02.generar('sumar_medio_cuarto')
+      expect(mcdTest(item.solucion.n, item.solucion.d)).toBe(1)
+      expect(m02.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('detecta sumo_denominadores en sumar_igual_den', () => {
+    const item = {
+      tipo: 'sumar_igual_den',
+      input: 'frac',
+      params: { n1: 1, d1: 5, n2: 2, d2: 5 },
+      solucion: { n: 3, d: 5 },
+    }
+    const resultado = m02.validar(item, { n: 3, d: 10 })
+    expect(resultado.correcto).toBe(false)
+    expect(resultado.tipoError).toBe('sumo_denominadores')
+  })
+
+  it('detecta sumo_denominadores en sumar_medio_cuarto', () => {
+    const item = {
+      tipo: 'sumar_medio_cuarto',
+      input: 'frac',
+      params: { n1: 1, d1: 2, n2: 1, d2: 4 },
+      solucion: { n: 3, d: 4 },
+    }
+    const resultado = m02.validar(item, { n: 2, d: 6 })
+    expect(resultado.correcto).toBe(false)
+    expect(resultado.tipoError).toBe('sumo_denominadores')
+  })
+
+  it('acepta una fraccion equivalente sin simplificar en los tipos de suma', () => {
+    const item = {
+      tipo: 'sumar_igual_den',
+      input: 'frac',
+      params: { n1: 2, d1: 6, n2: 2, d2: 6 },
+      solucion: { n: 4, d: 6 },
+    }
+    expect(m02.validar(item, { n: 2, d: 3 })).toEqual({ correcto: true })
+  })
+
+  it('a_decimal y a_fraccion cubren el mismo set fijo', () => {
+    for (let i = 0; i < 50; i++) {
+      const dec = m02.generar('a_decimal')
+      expect([0.5, 0.25, 0.75, 0.1, 0.2]).toContain(dec.solucion)
+      expect(m02.validar(dec, dec.solucion)).toEqual({ correcto: true })
+
+      const frac = m02.generar('a_fraccion')
+      expect(m02.validar(frac, frac.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('a_fraccion exige la forma exacta del set (no acepta equivalentes sin simplificar)', () => {
+    const item = { tipo: 'a_fraccion', input: 'frac', solucion: { n: 1, d: 2 } }
+    expect(m02.validar(item, { n: 2, d: 4 })).toEqual({ correcto: false })
+  })
+
+  it('mult_decimal usa factor 0,5 o 1,5 y k<=8', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m02.generar('mult_decimal')
+      expect([0.5, 1.5]).toContain(item.params.factor)
+      expect(item.params.k).toBeGreaterThanOrEqual(1)
+      expect(item.params.k).toBeLessThanOrEqual(8)
+      expect(item.solucion).toBeCloseTo(item.params.factor * item.params.k)
+      expect(m02.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('generar(tipoForzado) respeta el tipo pedido', () => {
+    for (const tipo of [
+      'simplificar',
+      'sumar_igual_den',
+      'sumar_medio_cuarto',
+      'a_decimal',
+      'a_fraccion',
+      'mult_decimal',
+    ]) {
+      expect(m02.generar(tipo).tipo).toBe(tipo)
+    }
+  })
+})
+
+describe('m03_distributiva', () => {
+  it('distributiva mantiene k en 2..9, c en 1..9 y expande k(x+c) correctamente', () => {
+    for (let i = 0; i < 100; i++) {
+      const item = m03.generar('distributiva')
+      const { k, c } = item.params
+      expect(k).toBeGreaterThanOrEqual(2)
+      expect(k).toBeLessThanOrEqual(9)
+      expect(c).toBeGreaterThanOrEqual(1)
+      expect(c).toBeLessThanOrEqual(9)
+      expect(item.solucion).toEqual([k, k * c])
+      expect(m03.validar(item, [k, k * c])).toEqual({ correcto: true })
+    }
+  })
+
+  it('detecta olvido_distribuir_segundo cuando la respuesta es kx + c', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m03.generar('distributiva')
+      const { k, c } = item.params
+      const resultado = m03.validar(item, [k, c])
+      expect(resultado.correcto).toBe(false)
+      expect(resultado.tipoError).toBe('olvido_distribuir_segundo')
+    }
+  })
+
+  it('orden_ops respeta la prioridad de la multiplicación', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m03.generar('orden_ops')
+      const { a, b, c } = item.params
+      expect(item.solucion).toBe(a + b * c)
+      expect(m03.validar(item, item.solucion)).toEqual({ correcto: true })
+      expect(m03.validar(item, (a + b) * c)).toEqual({ correcto: false })
+    }
+  })
+
+  it('generar(tipoForzado) respeta el tipo pedido', () => {
+    for (const tipo of ['distributiva', 'orden_ops']) {
+      expect(m03.generar(tipo).tipo).toBe(tipo)
+    }
+  })
+})
+
+describe('m06_binomios', () => {
+  it('mantiene a,b en [-5..5] sin cero y expande (x+a)(x+b) correctamente', () => {
+    for (let i = 0; i < 100; i++) {
+      const item = m06.generar()
+      const { a, b } = item.params
+      expect(a).not.toBe(0)
+      expect(b).not.toBe(0)
+      expect(a).toBeGreaterThanOrEqual(-5)
+      expect(a).toBeLessThanOrEqual(5)
+      expect(b).toBeGreaterThanOrEqual(-5)
+      expect(b).toBeLessThanOrEqual(5)
+      expect(item.solucion).toEqual([1, a + b, a * b])
+      expect(m06.validar(item, [1, a + b, a * b])).toEqual({ correcto: true })
+    }
+  })
+
+  it('detecta solo_extremos cuando la respuesta es x² + ab', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m06.generar()
+      const { a, b } = item.params
+      const resultado = m06.validar(item, [1, 0, a * b])
+      if (a + b === 0) {
+        // si a+b=0, [1,0,ab] es en realidad la respuesta correcta
+        expect(resultado.correcto).toBe(true)
+      } else {
+        expect(resultado.correcto).toBe(false)
+        expect(resultado.tipoError).toBe('solo_extremos')
+      }
+    }
+  })
+})
+
+describe('m08_despeje', () => {
+  it('despeje_entero: solucion entera 1..12 y valida ax+b=c', () => {
+    for (let i = 0; i < 100; i++) {
+      const item = m08.generar('despeje_entero')
+      const { a, b, c } = item.params
+      expect(item.solucion).toBeGreaterThanOrEqual(1)
+      expect(item.solucion).toBeLessThanOrEqual(12)
+      expect(a * item.solucion + b).toBe(c)
+      expect(m08.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('despeje_decimal: a=2 fijo y valida correctamente', () => {
+    for (let i = 0; i < 100; i++) {
+      const item = m08.generar('despeje_decimal')
+      expect(item.params.a).toBe(2)
+      expect(item.params.a * item.solucion + item.params.b).toBeCloseTo(item.params.c)
+      expect(m08.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('despeje_frac: x/2=k con solucion 2k', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m08.generar('despeje_frac')
+      expect(item.solucion).toBe(item.params.k * 2)
+      expect(m08.validar(item, item.solucion)).toEqual({ correcto: true })
+    }
+  })
+
+  it('detecta multiplico_en_vez_de_dividir en despeje_entero y despeje_decimal', () => {
+    for (let i = 0; i < 50; i++) {
+      const item = m08.generar('despeje_entero')
+      const resultado = m08.validar(item, item.params.c * item.params.a)
+      expect(resultado.correcto).toBe(false)
+      expect(resultado.tipoError).toBe('multiplico_en_vez_de_dividir')
+    }
+  })
+
+  it('no marca tipoError en despeje_frac', () => {
+    const item = m08.generar('despeje_frac')
+    const resultado = m08.validar(item, 9999)
+    expect(resultado.correcto).toBe(false)
+    expect(resultado.tipoError).toBeUndefined()
+  })
+
+  it('generar(tipoForzado) respeta el tipo pedido', () => {
+    for (const tipo of ['despeje_entero', 'despeje_decimal', 'despeje_frac']) {
+      expect(m08.generar(tipo).tipo).toBe(tipo)
     }
   })
 })

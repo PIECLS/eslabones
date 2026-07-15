@@ -612,6 +612,120 @@ button {
   }
 }
 
+/* RectaNumerica (M1) */
+
+.peon-recta {
+  fill: var(--azul);
+  transition: cx var(--duracion-anim) ease;
+}
+
+/* CajaLetra (M4) */
+
+.fila-cajas {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.caja-svg {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.caja-rect {
+  fill: var(--azul-bg);
+  stroke: var(--azul);
+  stroke-width: 2;
+  transition: fill var(--duracion-anim) ease;
+}
+
+.caja-rect.abierta {
+  fill: var(--teal-bg);
+  stroke: var(--teal);
+}
+
+.caja-texto {
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* FracInput / BarraFraccion (M2) */
+
+.frac-input {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.frac-input .input-num {
+  width: 64px;
+  text-align: center;
+}
+
+.frac-linea {
+  width: 64px;
+  height: 2px;
+  background: var(--ink);
+}
+
+.fila-barras {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.barra-parte {
+  fill: var(--card);
+  stroke: var(--line);
+  stroke-width: 1.5;
+  transition: fill var(--duracion-anim) ease;
+}
+
+.barra-parte.sombreada {
+  fill: var(--azul);
+}
+
+.barra-parte.tocable {
+  cursor: pointer;
+}
+
+/* Balanza (M8) */
+
+.balanza-fulcro {
+  fill: var(--soft);
+}
+
+.balanza-viga {
+  stroke: var(--ink);
+  stroke-width: 3;
+  transition: y1 var(--duracion-anim) ease, y2 var(--duracion-anim) ease;
+}
+
+.balanza-cuerda {
+  stroke: var(--soft);
+  stroke-width: 1.5;
+  transition: y1 var(--duracion-anim) ease, y2 var(--duracion-anim) ease;
+}
+
+.balanza-plato {
+  fill: var(--azul-bg);
+  stroke: var(--azul);
+  stroke-width: 2;
+  transition: y var(--duracion-anim) ease;
+}
+
+.balanza-texto {
+  text-anchor: middle;
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
