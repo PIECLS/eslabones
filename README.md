@@ -33,4 +33,4 @@ GitHub Pages sirve desde la rama `gh-pages`. La app queda accesible en `https://
 - **Fase 0** — scaffold Vite + React 18, persistencia IndexedDB, tests con vitest. Listo.
 - **Fase 1** — núcleo (cadena, dominio, práctica genérica) + módulos ★ (5, 7, 9, 10). Listo.
 - **Fase 2** — módulos 1, 2, 3, 4, 6, 8. Cadena completa (10/10) y funcional. Listo.
-- **Fase 3** — pulido final (textos, contraste, `prefers-reduced-motion`). Pendiente.
+- **Fase 3** — pulido final: revisión de textos, contraste AA (se ajustó el tono ámbar), `prefers-reduced-motion` también para las animaciones controladas por JS (balanza y recta numérica), tamaños táctiles. Listo. (Falta agregar una captura de pantalla propia: no se pudo generar una desde este entorno — la app ya está publicada arriba si quieres tomar una.)

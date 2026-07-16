@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { prefiereMovimientoReducido } from '../../lib/movimiento'
 
 const ANCHO = 240
 const ALTO = 150
@@ -61,6 +62,10 @@ export default function Balanza({ modo, params, tipoError }) {
 
   useEffect(() => {
     if (esExplora) return undefined
+    if (prefiereMovimientoReducido()) {
+      setIndice(pasos.length - 1)
+      return undefined
+    }
     if (indice >= pasos.length - 1) return undefined
     const temporizador = setTimeout(() => setIndice((i) => i + 1), 700)
     return () => clearTimeout(temporizador)

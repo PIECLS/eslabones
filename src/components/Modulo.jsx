@@ -59,9 +59,9 @@ export default function Modulo({ moduloId, onVolver }) {
   const modulo = CADENA.find((m) => m.id === moduloId)
   const implementacion = REGISTRO[moduloId]
 
-  if (!modulo) return null
+  if (!modulo || !implementacion) return null
 
-  const ExploraModulo = implementacion?.Explora
+  const ExploraModulo = implementacion.Explora
 
   return (
     <div className="pantalla">
@@ -75,35 +75,25 @@ export default function Modulo({ moduloId, onVolver }) {
         </h1>
       </div>
 
-      {implementacion ? (
-        <>
-          <div className="tabs">
-            <button
-              className={`tab ${tab === 'explora' ? 'activo' : ''}`}
-              onClick={() => setTab('explora')}
-            >
-              Explora
-            </button>
-            <button
-              className={`tab ${tab === 'practica' ? 'activo' : ''}`}
-              onClick={() => setTab('practica')}
-            >
-              Practica
-            </button>
-          </div>
+      <div className="tabs">
+        <button
+          className={`tab ${tab === 'explora' ? 'activo' : ''}`}
+          onClick={() => setTab('explora')}
+        >
+          Explora
+        </button>
+        <button
+          className={`tab ${tab === 'practica' ? 'activo' : ''}`}
+          onClick={() => setTab('practica')}
+        >
+          Practica
+        </button>
+      </div>
 
-          {tab === 'explora' ? (
-            <ExploraModulo />
-          ) : (
-            <Practica
-              moduloId={moduloId}
-              generador={implementacion.generador}
-              Ancla={implementacion.Ancla}
-            />
-          )}
-        </>
+      {tab === 'explora' ? (
+        <ExploraModulo />
       ) : (
-        <p className="pantalla-subtitulo">Este eslabón se activa en la próxima fase.</p>
+        <Practica moduloId={moduloId} generador={implementacion.generador} Ancla={implementacion.Ancla} />
       )}
     </div>
   )

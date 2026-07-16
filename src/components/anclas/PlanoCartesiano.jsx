@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { crearEscala } from '../../lib/geometriaPlano'
 
-const ESCALA = crearEscala(6, 36)
+const ESCALA = crearEscala(6, 44)
 const { max: MAX, anchoTotal: ANCHO_TOTAL, altoTotal: ALTO_TOTAL, xADibujo, yADibujo, coordenadaDesdeClick, segmentoVisible } =
   ESCALA
 

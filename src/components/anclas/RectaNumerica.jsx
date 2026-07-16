@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { prefiereMovimientoReducido } from '../../lib/movimiento'
 
 const CELDA = 26
 const RANGO = 10
@@ -41,7 +42,11 @@ export default function RectaNumerica({ modo, params, tipoError, posicion }) {
   useEffect(() => {
     if (esExplora) {
       setPosicionMostrada(posicion)
-      return
+      return undefined
+    }
+    if (prefiereMovimientoReducido()) {
+      setPosicionMostrada(calcularSolucion(params))
+      return undefined
     }
     setPosicionMostrada(params.a)
     const temporizador = setTimeout(() => setPosicionMostrada(calcularSolucion(params)), 60)
