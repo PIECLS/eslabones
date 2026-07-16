@@ -1,3 +1,5 @@
+export const TIPOS = ['binomios']
+
 function entero(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
@@ -34,12 +36,23 @@ export function generar() {
     ],
     params: { tipo: 'binomios', a, b },
     solucion: [1, a + b, a * b],
-    pasos: [
-      `(${factorTexto(a)})(${factorTexto(b)}) = x·x + x·(${b}) + (${a})·x + (${a})·(${b})`,
-      `= x² ${terminoConSigno(a, 'x')} ${terminoConSigno(b, 'x')} ${terminoConSigno(a * b, '')}`,
-      `= x² ${terminoConSigno(a + b, 'x')} ${terminoConSigno(a * b, '')}`,
-    ],
+    solucionTexto: `x² ${terminoConSigno(a + b, 'x')} ${terminoConSigno(a * b, '')}`,
   }
+}
+
+export function pasos(item) {
+  const { a, b } = item.params
+  return [
+    {
+      texto: 'Multiplica cada término del primer paréntesis por cada uno del segundo:',
+      valor: `x·x + x·(${b}) + (${a})·x + (${a})·(${b})`,
+    },
+    {
+      texto: 'Ordena los cuatro productos:',
+      valor: `x² ${terminoConSigno(a, 'x')} ${terminoConSigno(b, 'x')} ${terminoConSigno(a * b, '')}`,
+    },
+    { texto: 'Junta los dos términos con x:', valor: item.solucion },
+  ]
 }
 
 export function validar(item, respuesta) {

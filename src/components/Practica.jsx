@@ -1,57 +1,102 @@
 import { useEffect, useState } from 'react'
 import { registrarIntento, obtenerProgreso } from '../lib/storage'
+import { contarAciertosRecientes } from '../lib/mastery'
 import { usePerfil } from '../lib/PerfilContext'
-import NumInput from './inputs/NumInput.jsx'
-import PolyInput from './inputs/PolyInput.jsx'
-import OpcionInput from './inputs/OpcionInput.jsx'
-import FracInput from './inputs/FracInput.jsx'
+import {
+  obtenerEstado,
+  registrarAcierto,
+  registrarError,
+  volverANivelBase,
+} from '../lib/escalera'
+import Caja from './Caja.jsx'
+import Terminalo from './Terminalo.jsx'
+import PasoAPaso from './PasoAPaso.jsx'
+import ZonaRespuesta from './ZonaRespuesta.jsx'
+import { respuestaIncompleta } from '../lib/respuesta'
 
-function respuestaIncompleta(item, respuesta) {
-  if (respuesta == null) return true
-  if (item.input === 'poly') return respuesta.some((valor) => Number.isNaN(valor))
-  if (item.input === 'num') return Number.isNaN(respuesta)
-  if (item.input === 'punto') return respuesta.x == null || respuesta.y == null
-  if (item.input === 'frac') return Number.isNaN(respuesta.n) || Number.isNaN(respuesta.d)
-  return false
-}
+const VISTA_POR_NIVEL = ['ancla', 'terminalo', 'pasoapaso']
 
 export default function Practica({ moduloId, generador, Ancla }) {
   const perfil = usePerfil()
   const [item, setItem] = useState(() => generador.generar())
   const [respuesta, setRespuesta] = useState(null)
-  const [resultado, setResultado] = useState(null)
-  const [pasoAPaso, setPasoAPaso] = useState(false)
+  const [vista, setVista] = useState('responder')
+  const [tipoError, setTipoError] = useState(undefined)
   const [progreso, setProgreso] = useState({ aciertos: 0, total: 0 })
 
   useEffect(() => {
     let cancelado = false
     obtenerProgreso(perfil.id, moduloId).then((p) => {
       if (cancelado) return
-      const ultimos = p.intentos.slice(-10)
-      setProgreso({ aciertos: ultimos.filter((i) => i.correcto).length, total: ultimos.length })
+      setProgreso(contarAciertosRecientes(p.intentos))
     })
     return () => {
       cancelado = true
     }
   }, [perfil.id, moduloId])
 
+  async function guardarIntento(intento) {
+    const actualizado = await registrarIntento(perfil.id, moduloId, intento)
+    setProgreso(contarAciertosRecientes(actualizado.intentos))
+  }
+
   function nuevoItem(tipoForzado) {
     setItem(generador.generar(tipoForzado))
     setRespuesta(null)
-    setResultado(null)
-    setPasoAPaso(false)
+    setTipoError(undefined)
+    setVista('responder')
   }
 
   async function comprobar() {
     const evaluacion = generador.validar(item, respuesta)
-    const actualizado = await registrarIntento(perfil.id, moduloId, {
+    await guardarIntento({
       tipo: item.tipo,
       correcto: evaluacion.correcto,
+      tipoError: evaluacion.tipoError,
     })
-    const ultimos = actualizado.intentos.slice(-10)
-    setProgreso({ aciertos: ultimos.filter((i) => i.correcto).length, total: ultimos.length })
-    setResultado(evaluacion)
+
+    if (evaluacion.correcto) {
+      registrarAcierto(perfil.id, moduloId, item.tipo, false)
+      setVista('correcto')
+      return
+    }
+
+    // El nivel vigente decide el apoyo que se muestra ante este error. En nivel 1
+    // la subida depende de los blancos, así que ahí no se registra todavía.
+    const { nivel } = obtenerEstado(perfil.id, moduloId, item.tipo)
+    setTipoError(evaluacion.tipoError)
+    setVista(VISTA_POR_NIVEL[nivel])
+    if (nivel !== 1) registrarError(perfil.id, moduloId, item.tipo)
   }
+
+  async function comprobarBlancos(respuestaBlanco, intermedioCorrecto) {
+    const evaluacion = generador.validar(item, respuestaBlanco)
+    const correcto = evaluacion.correcto && intermedioCorrecto
+
+    await guardarIntento({
+      tipo: item.tipo,
+      correcto,
+      conApoyo: true,
+      tipoError: correcto ? undefined : evaluacion.tipoError,
+    })
+
+    if (correcto) {
+      registrarAcierto(perfil.id, moduloId, item.tipo, true)
+      setVista('correcto')
+      return
+    }
+
+    registrarError(perfil.id, moduloId, item.tipo)
+    setVista('pasoapaso')
+  }
+
+  function intentarGemelo() {
+    volverANivelBase(perfil.id, moduloId, item.tipo)
+    nuevoItem(item.tipo)
+  }
+
+  const pasosDelItem =
+    vista === 'terminalo' || vista === 'pasoapaso' ? generador.pasos(item) : null
 
   return (
     <div className="pantalla">
@@ -59,52 +104,30 @@ export default function Practica({ moduloId, generador, Ancla }) {
         Aciertos en este módulo: {progreso.aciertos} de los últimos {progreso.total}
       </p>
 
-      <p className="enunciado">{item.enunciado}</p>
+      <Caja tipo="practica">
+        <p className="enunciado">{item.enunciado}</p>
 
-      {resultado === null && (
-        <>
-          <div className="zona-respuesta">
-            {item.input === 'num' && (
-              <NumInput key={item.id} onChange={setRespuesta} placeholder="tu respuesta" />
-            )}
-            {item.input === 'poly' && (
-              <PolyInput
-                key={item.id}
-                campos={item.campos}
-                prefijoGlobal={item.prefijoGlobal}
-                onChange={setRespuesta}
-              />
-            )}
-            {item.input === 'opcion' && (
-              <OpcionInput
-                key={item.id}
-                opciones={item.opciones}
-                valor={respuesta}
-                onChange={setRespuesta}
-              />
-            )}
-            {item.input === 'punto' && (
-              <Ancla
-                key={item.id}
-                modo="responder"
-                params={item.params}
-                respuesta={respuesta}
-                onChange={setRespuesta}
-              />
-            )}
-            {item.input === 'frac' && <FracInput key={item.id} onChange={setRespuesta} />}
-          </div>
-          <button
-            className="boton boton-primario"
-            onClick={comprobar}
-            disabled={respuestaIncompleta(item, respuesta)}
-          >
-            Comprobar
-          </button>
-        </>
-      )}
+        {vista === 'responder' && (
+          <>
+            <ZonaRespuesta
+              key={item.id}
+              item={item}
+              Ancla={Ancla}
+              respuesta={respuesta}
+              onChange={setRespuesta}
+            />
+            <button
+              className="boton boton-primario"
+              onClick={comprobar}
+              disabled={respuestaIncompleta(item, respuesta)}
+            >
+              Comprobar
+            </button>
+          </>
+        )}
+      </Caja>
 
-      {resultado?.correcto && (
+      {vista === 'correcto' && (
         <>
           <p className="mensaje-resultado correcto">Correcto.</p>
           <div className="ancla-feedback">
@@ -116,36 +139,41 @@ export default function Practica({ moduloId, generador, Ancla }) {
         </>
       )}
 
-      {resultado && !resultado.correcto && (
+      {vista === 'ancla' && (
         <>
           <p className="mensaje-resultado incorrecto">Aún no. Mira el modelo:</p>
-          <div className="ancla-feedback">
+          <Caja tipo="ancla">
             <Ancla
               modo="feedback"
               params={item.params}
-              tipoError={resultado.tipoError}
+              tipoError={tipoError}
               respuesta={respuesta}
               solucion={item.solucion}
             />
-          </div>
-          {item.pasos && (
-            <>
-              <button className="boton boton-ghost" onClick={() => setPasoAPaso((v) => !v)}>
-                {pasoAPaso ? 'Ocultar paso a paso' : 'Ver paso a paso'}
-              </button>
-              {pasoAPaso && (
-                <ol className="paso-a-paso">
-                  {item.pasos.map((paso, indice) => (
-                    <li key={indice}>{paso}</li>
-                  ))}
-                </ol>
-              )}
-            </>
-          )}
+          </Caja>
           <button className="boton boton-primario" onClick={() => nuevoItem(item.tipo)}>
-            Intentar uno parecido
+            Intentar de nuevo
           </button>
         </>
+      )}
+
+      {vista === 'terminalo' && (
+        <Terminalo
+          key={`${item.id}-terminalo`}
+          item={item}
+          pasos={pasosDelItem}
+          Ancla={Ancla}
+          onComprobar={comprobarBlancos}
+        />
+      )}
+
+      {vista === 'pasoapaso' && (
+        <PasoAPaso
+          key={`${item.id}-pasoapaso`}
+          item={item}
+          pasos={pasosDelItem}
+          onGemelo={intentarGemelo}
+        />
       )}
     </div>
   )

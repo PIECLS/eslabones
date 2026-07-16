@@ -1,4 +1,4 @@
-const TIPOS = [
+export const TIPOS = [
   'desarrollar_suma',
   'desarrollar_resta',
   'suma_por_dif',
@@ -27,11 +27,7 @@ function generarDesarrolloSuma() {
     campos: CAMPOS_POLY,
     params: { a, tipoVisual: 'suma' },
     solucion: [1, 2 * a, a * a],
-    pasos: [
-      `(x + ${a})² = (x + ${a})(x + ${a})`,
-      `x·x + x·${a} + ${a}·x + ${a}·${a}`,
-      `x² + ${2 * a}x + ${a * a}`,
-    ],
+    solucionTexto: `x² + ${2 * a}x + ${a * a}`,
   }
 }
 
@@ -45,11 +41,7 @@ function generarDesarrolloResta() {
     campos: CAMPOS_POLY,
     params: { a, tipoVisual: 'resta' },
     solucion: [1, -2 * a, a * a],
-    pasos: [
-      `(x − ${a})² = (x − ${a})(x − ${a})`,
-      `x·x − x·${a} − ${a}·x + ${a}·${a}`,
-      `x² − ${2 * a}x + ${a * a}`,
-    ],
+    solucionTexto: `x² − ${2 * a}x + ${a * a}`,
   }
 }
 
@@ -63,11 +55,7 @@ function generarSumaPorDif() {
     campos: CAMPOS_POLY,
     params: { a, tipoVisual: 'diferencia' },
     solucion: [1, 0, -(a * a)],
-    pasos: [
-      `(x + ${a})(x − ${a}) = x·x − x·${a} + ${a}·x − ${a}·${a}`,
-      `Los términos del medio se cancelan: −${a}x + ${a}x = 0`,
-      `x² − ${a * a}`,
-    ],
+    solucionTexto: `x² − ${a * a}`,
   }
 }
 
@@ -80,11 +68,6 @@ function generarFactorizarCuadrado() {
     input: 'num',
     params: { a, tipoVisual: 'suma' },
     solucion: a,
-    pasos: [
-      `El término libre es ${a * a}, y su raíz cuadrada es ${a}.`,
-      `Comprueba: 2 · ${a} = ${2 * a}, que es el coeficiente de x.`,
-      `Entonces x² + ${2 * a}x + ${a * a} = (x + ${a})².`,
-    ],
   }
 }
 
@@ -97,7 +80,6 @@ function generarFactorizarDiferencia() {
     input: 'num',
     params: { a, tipoVisual: 'diferencia' },
     solucion: a,
-    pasos: [`${a * a} es un cuadrado perfecto: ${a}² = ${a * a}.`, `x² − ${a * a} = (x + ${a})(x − ${a}).`],
   }
 }
 
@@ -108,9 +90,6 @@ function generarProblema() {
     ? `Un terreno cuadrado de lado x se amplía en ${a} metros por cada lado. ¿Cuál es el área del terreno ampliado?`
     : `Una plaza cuadrada de lado x se reduce en ${a} metros por cada lado. ¿Cuál es el área de la plaza reducida?`
   const solucion = esAmpliacion ? [1, 2 * a, a * a] : [1, -2 * a, a * a]
-  const pasos = esAmpliacion
-    ? [`El lado nuevo es (x + ${a}).`, `El área es (x + ${a})² = x² + ${2 * a}x + ${a * a}.`]
-    : [`El lado nuevo es (x − ${a}).`, `El área es (x − ${a})² = x² − ${2 * a}x + ${a * a}.`]
 
   return {
     id: crypto.randomUUID(),
@@ -120,7 +99,7 @@ function generarProblema() {
     campos: CAMPOS_POLY,
     params: { a, tipoVisual: esAmpliacion ? 'suma' : 'resta' },
     solucion,
-    pasos,
+    solucionTexto: `x² ${esAmpliacion ? '+' : '−'} ${2 * a}x + ${a * a}`,
   }
 }
 
@@ -136,6 +115,73 @@ const GENERADORES = {
 export function generar(tipoForzado) {
   const tipo = TIPOS.includes(tipoForzado) ? tipoForzado : TIPOS[entero(0, TIPOS.length - 1)]
   return GENERADORES[tipo]()
+}
+
+function pasosDesarrolloCuadrado(item, signoTexto) {
+  const { a } = item.params
+  return [
+    {
+      texto: 'Un cuadrado de binomio es el binomio multiplicado por sí mismo:',
+      valor: `(x ${signoTexto} ${a})(x ${signoTexto} ${a})`,
+    },
+    {
+      texto: 'El cuadrado se parte en cuatro regiones:',
+      valor: `x² ${signoTexto} ${a}x ${signoTexto} ${a}x + ${a * a}`,
+    },
+    { texto: `Los dos rectángulos iguales son el doble producto (${2 * a}x):`, valor: item.solucion },
+  ]
+}
+
+function pasosSumaPorDif(item) {
+  const { a } = item.params
+  return [
+    {
+      texto: 'Multiplica cada término por cada uno del otro paréntesis:',
+      valor: `x·x − x·${a} + ${a}·x − ${a}·${a}`,
+    },
+    { texto: 'Los términos del medio se cancelan:', valor: `− ${a}x + ${a}x = 0` },
+    { texto: 'Queda solo la diferencia de cuadrados:', valor: item.solucion },
+  ]
+}
+
+function pasosFactorizarCuadrado(item) {
+  const { a } = item.params
+  return [
+    { texto: `El término libre es ${a * a}. Saca su raíz cuadrada:`, valor: `√${a * a} = ${a}` },
+    { texto: `Comprueba con el doble producto: 2 · ${a} = ${2 * a}, el coeficiente de x.`, valor: 2 * a },
+    { texto: 'El número que falta es:', valor: item.solucion },
+  ]
+}
+
+function pasosFactorizarDiferencia(item) {
+  const { a } = item.params
+  return [
+    { texto: `${a * a} es un cuadrado perfecto:`, valor: `${a}² = ${a * a}` },
+    { texto: 'El número que falta es:', valor: item.solucion },
+  ]
+}
+
+function pasosProblema(item) {
+  const { a, tipoVisual } = item.params
+  const signoTexto = tipoVisual === 'suma' ? '+' : '−'
+  return [
+    { texto: 'Escribe el lado nuevo del cuadrado:', valor: `x ${signoTexto} ${a}` },
+    { texto: 'El área de un cuadrado es su lado al cuadrado:', valor: `(x ${signoTexto} ${a})²` },
+    { texto: 'Desarrolla el cuadrado de binomio:', valor: item.solucion },
+  ]
+}
+
+const PASOS = {
+  desarrollar_suma: (item) => pasosDesarrolloCuadrado(item, '+'),
+  desarrollar_resta: (item) => pasosDesarrolloCuadrado(item, '−'),
+  suma_por_dif: pasosSumaPorDif,
+  factorizar_cuadrado: pasosFactorizarCuadrado,
+  factorizar_diferencia: pasosFactorizarDiferencia,
+  problema: pasosProblema,
+}
+
+export function pasos(item) {
+  return PASOS[item.tipo](item)
 }
 
 export function validar(item, respuesta) {

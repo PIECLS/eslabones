@@ -3,6 +3,7 @@ import { CADENA } from './lib/cadena'
 import { migrarSiEsNecesario } from './lib/migracion'
 import { listarPerfiles, crearPerfil, obtenerPerfilActivo, establecerPerfilActivo } from './lib/perfiles'
 import { PerfilContext } from './lib/PerfilContext'
+import { reiniciarEscalera } from './lib/escalera'
 import Cadena from './components/Cadena.jsx'
 import Modulo from './components/Modulo.jsx'
 import SelectorPerfil from './components/SelectorPerfil.jsx'
@@ -39,6 +40,11 @@ export default function App() {
     }
     iniciar()
   }, [])
+
+  // La escalera es apoyo del día: cada vez que una estudiante entra parte desde cero.
+  useEffect(() => {
+    if (perfilActivoId) reiniciarEscalera(perfilActivoId)
+  }, [perfilActivoId])
 
   useEffect(() => {
     function alCambiarHash() {

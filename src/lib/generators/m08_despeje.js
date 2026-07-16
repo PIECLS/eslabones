@@ -1,4 +1,4 @@
-const TIPOS = ['despeje_entero', 'despeje_decimal', 'despeje_frac']
+export const TIPOS = ['despeje_entero', 'despeje_decimal', 'despeje_frac']
 
 function entero(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min
@@ -20,11 +20,6 @@ function generarDespejeEntero() {
     input: 'num',
     params: { tipo: 'despeje_entero', a, b, c },
     solucion: x,
-    pasos: [
-      `${a}x + ${b} = ${c}`,
-      `Resta ${b} en ambos lados: ${a}x = ${c - b}`,
-      `Divide por ${a}: x = ${x}`,
-    ],
   }
 }
 
@@ -41,11 +36,6 @@ function generarDespejeDecimal() {
     input: 'num',
     params: { tipo: 'despeje_decimal', a, b, c },
     solucion: x,
-    pasos: [
-      `${a}x + ${b} = ${formatearCL(c)}`,
-      `Resta ${b} en ambos lados: ${a}x = ${formatearCL(c - b)}`,
-      `Divide por ${a}: x = ${formatearCL(x)}`,
-    ],
   }
 }
 
@@ -59,7 +49,6 @@ function generarDespejeFrac() {
     input: 'num',
     params: { tipo: 'despeje_frac', k },
     solucion: x,
-    pasos: [`x/2 = ${k}`, `Multiplica ambos lados por 2: x = ${k}·2 = ${x}`],
   }
 }
 
@@ -72,6 +61,23 @@ const GENERADORES = {
 export function generar(tipoForzado) {
   const tipo = TIPOS.includes(tipoForzado) ? tipoForzado : TIPOS[entero(0, TIPOS.length - 1)]
   return GENERADORES[tipo]()
+}
+
+export function pasos(item) {
+  if (item.tipo === 'despeje_frac') {
+    const { k } = item.params
+    return [
+      { texto: 'La x está partida en 2. Multiplica ambos lados por 2:', valor: `x = ${k} · 2` },
+      { texto: 'La balanza queda equilibrada con:', valor: item.solucion },
+    ]
+  }
+
+  const { a, b, c } = item.params
+  return [
+    { texto: 'Los dos lados de la balanza pesan lo mismo:', valor: `${a}x + ${b} = ${formatearCL(c)}` },
+    { texto: `Saca ${b} de los dos lados a la vez:`, valor: `${a}x = ${formatearCL(c - b)}` },
+    { texto: `Hay ${a} x iguales: divide los dos lados por ${a}:`, valor: item.solucion },
+  ]
 }
 
 export function validar(item, respuesta) {

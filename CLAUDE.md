@@ -279,4 +279,4 @@ Al cerrar cada fase: commit, deploy, y un resumen breve de qué se puede probar 
 
 Este prototipo puede evolucionar (diagnóstico de entrada, otras cadenas de contenido, formas paralelas de ejercicios). Por eso el nombre es **Eslabones** y no "álgebra-app": escribe el código como si otros contenidos fueran a colgarse de la misma cadena — generadores desacoplados de la UI, anclas como componentes reutilizables, y la Cadena como estructura de datos declarativa (`lib/cadena.js`: un array de definiciones de módulo), no como JSX hardcodeado.
 
-> La especificación 2.0 vive en ROADMAP-2.0.md y tiene precedencia en conflictos.
+> La especificación 2.0 vive en ROADMAP-2.5.md y tiene precedencia en conflictos.

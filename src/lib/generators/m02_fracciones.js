@@ -1,4 +1,4 @@
-const TIPOS = [
+export const TIPOS = [
   'simplificar',
   'sumar_igual_den',
   'sumar_medio_cuarto',
@@ -48,11 +48,7 @@ function generarSimplificar() {
     input: 'frac',
     params: { tipo: 'simplificar', n, d },
     solucion: simplificado,
-    pasos: [
-      `Busca el máximo común divisor de ${n} y ${d}: es ${mcd(n, d)}.`,
-      `Divide ambos por ${mcd(n, d)}: ${n}/${mcd(n, d)} = ${simplificado.n}, ${d}/${mcd(n, d)} = ${simplificado.d}.`,
-      `Resultado: ${simplificado.n}/${simplificado.d}.`,
-    ],
+    solucionTexto: `${simplificado.n}/${simplificado.d}`,
   }
 }
 
@@ -67,11 +63,7 @@ function generarSumarIgualDen() {
     input: 'frac',
     params: { tipo: 'sumar_igual_den', n1, d1: d, n2, d2: d },
     solucion: { n: n1 + n2, d },
-    pasos: [
-      `El denominador ya es el mismo (${d}): suma los numeradores.`,
-      `${n1} + ${n2} = ${n1 + n2}.`,
-      `Resultado: ${n1 + n2}/${d}.`,
-    ],
+    solucionTexto: `${n1 + n2}/${d}`,
   }
 }
 
@@ -92,11 +84,7 @@ function generarSumarMedioCuarto() {
     input: 'frac',
     params: { tipo: 'sumar_medio_cuarto', n1: f1.n, d1: f1.d, n2: f2.n, d2: f2.d },
     solucion: { n: nFinal, d: dFinal },
-    pasos: [
-      `Iguala los denominadores a ${denComun}: ${f1.n}/${f1.d} = ${n1Equiv}/${denComun}, ${f2.n}/${f2.d} = ${n2Equiv}/${denComun}.`,
-      `Suma los numeradores: ${n1Equiv} + ${n2Equiv} = ${suma}.`,
-      `Resultado: ${suma}/${denComun}${divisorComun > 1 ? ` = ${nFinal}/${dFinal}` : ''}.`,
-    ],
+    solucionTexto: `${nFinal}/${dFinal}`,
   }
 }
 
@@ -109,7 +97,6 @@ function generarADecimal() {
     input: 'num',
     params: { tipo: 'a_decimal', n: f.n, d: f.d },
     solucion: f.decimal,
-    pasos: [`${f.n}/${f.d} equivale a ${formatearDecimalCL(f.decimal)}.`],
   }
 }
 
@@ -122,7 +109,7 @@ function generarAFraccion() {
     input: 'frac',
     params: { tipo: 'a_fraccion', n: f.n, d: f.d, decimal: f.decimal },
     solucion: { n: f.n, d: f.d },
-    pasos: [`${formatearDecimalCL(f.decimal)} equivale a ${f.n}/${f.d}.`],
+    solucionTexto: `${f.n}/${f.d}`,
   }
 }
 
@@ -137,7 +124,6 @@ function generarMultDecimal() {
     input: 'num',
     params: { tipo: 'mult_decimal', factor, k },
     solucion: resultado,
-    pasos: [`${formatearDecimalCL(factor)} · ${k} = ${formatearDecimalCL(resultado)}.`],
   }
 }
 
@@ -153,6 +139,86 @@ const GENERADORES = {
 export function generar(tipoForzado) {
   const tipo = TIPOS.includes(tipoForzado) ? tipoForzado : TIPOS[entero(0, TIPOS.length - 1)]
   return GENERADORES[tipo]()
+}
+
+function pasosSimplificar(item) {
+  const { n, d } = item.params
+  const divisor = mcd(n, d)
+  return [
+    { texto: `Busca el máximo común divisor de ${n} y ${d}:`, valor: divisor },
+    {
+      texto: `Divide arriba y abajo por ${divisor}:`,
+      valor: `${n} ÷ ${divisor} = ${item.solucion.n}, ${d} ÷ ${divisor} = ${item.solucion.d}`,
+    },
+    { texto: 'Resultado:', valor: item.solucion },
+  ]
+}
+
+function pasosSumarIgualDen(item) {
+  const { n1, n2, d1 } = item.params
+  return [
+    { texto: `El denominador ya es el mismo (${d1}): suma solo los numeradores.`, valor: `${n1} + ${n2}` },
+    { texto: 'Suma los numeradores:', valor: n1 + n2 },
+    { texto: 'Resultado:', valor: item.solucion },
+  ]
+}
+
+function pasosSumarMedioCuarto(item) {
+  const { n1, d1, n2, d2 } = item.params
+  const denComun = Math.max(d1, d2)
+  const n1Equiv = n1 * (denComun / d1)
+  const n2Equiv = n2 * (denComun / d2)
+  return [
+    {
+      texto: `Iguala los denominadores a ${denComun}:`,
+      valor: `${n1}/${d1} = ${n1Equiv}/${denComun}, ${n2}/${d2} = ${n2Equiv}/${denComun}`,
+    },
+    { texto: 'Suma los numeradores:', valor: `${n1Equiv} + ${n2Equiv} = ${n1Equiv + n2Equiv}` },
+    { texto: 'Resultado:', valor: item.solucion },
+  ]
+}
+
+function pasosADecimal(item) {
+  const { n, d } = item.params
+  return [
+    { texto: `${n}/${d} significa ${n} dividido por ${d}.`, valor: `${n} ÷ ${d}` },
+    { texto: 'Resultado:', valor: item.solucion },
+  ]
+}
+
+function pasosAFraccion(item) {
+  const { decimal, d } = item.params
+  return [
+    {
+      texto: `${formatearDecimalCL(decimal)} es una parte de ${d}.`,
+      valor: `${formatearDecimalCL(decimal)} = ${item.solucionTexto}`,
+    },
+    { texto: 'Resultado:', valor: item.solucion },
+  ]
+}
+
+function pasosMultDecimal(item) {
+  const { factor, k } = item.params
+  return [
+    {
+      texto: `${formatearDecimalCL(factor)} de ${k} es ${factor < 1 ? 'menos' : 'más'} que ${k}.`,
+      valor: `${formatearDecimalCL(factor)} · ${k}`,
+    },
+    { texto: 'Resultado:', valor: item.solucion },
+  ]
+}
+
+const PASOS = {
+  simplificar: pasosSimplificar,
+  sumar_igual_den: pasosSumarIgualDen,
+  sumar_medio_cuarto: pasosSumarMedioCuarto,
+  a_decimal: pasosADecimal,
+  a_fraccion: pasosAFraccion,
+  mult_decimal: pasosMultDecimal,
+}
+
+export function pasos(item) {
+  return PASOS[item.tipo](item)
 }
 
 function equivalente(a, b) {

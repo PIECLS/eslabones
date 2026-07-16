@@ -1,4 +1,4 @@
-const TIPOS = ['sustitucion', 'reduccion', 'igualacion', 'clasificar', 'problema']
+export const TIPOS = ['sustitucion', 'reduccion', 'igualacion', 'clasificar', 'problema']
 
 function entero(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min
@@ -20,13 +20,9 @@ function generarSustitucion() {
     enunciado: `Resuelve el sistema: x + y = ${s}; y = ${dTexto}`,
     input: 'poly',
     campos: [{ prefijo: 'x = ' }, { prefijo: 'y = ' }],
-    params: { tipo: 'sustitucion', s, d, m1: -1, n1: s, m2: 1, n2: d },
+    params: { tipo: 'sustitucion', s, d, dTexto, m1: -1, n1: s, m2: 1, n2: d },
     solucion: [x, y],
-    pasos: [
-      `Sustituye y = ${dTexto} en x + y = ${s}.`,
-      `x + (${dTexto}) = ${s}`,
-      `x = ${x}, y = ${y}`,
-    ],
+    solucionTexto: `x = ${x}, y = ${y}`,
   }
 }
 
@@ -43,11 +39,7 @@ function generarReduccion() {
     campos: [{ prefijo: 'x = ' }, { prefijo: 'y = ' }],
     params: { tipo: 'reduccion', s, d, m1: -1, n1: s, m2: 1, n2: -d },
     solucion: [x, y],
-    pasos: [
-      `Suma ambas ecuaciones: (x + y) + (x − y) = ${s} + ${d}`,
-      `2x = ${s + d} → x = ${x}`,
-      `Reemplaza en x + y = ${s}: y = ${y}`,
-    ],
+    solucionTexto: `x = ${x}, y = ${y}`,
   }
 }
 
@@ -64,7 +56,7 @@ function generarIgualacion() {
     campos: [{ prefijo: 'x = ' }, { prefijo: 'y = ' }],
     params: { tipo: 'igualacion', a, b, m1: 1, n1: a, m2: b, n2: 0 },
     solucion: [x, y],
-    pasos: [`Iguala: x + ${a} = ${b}x`, `${a} = ${b - 1}x → x = ${x}`, `y = ${b}x = ${y}`],
+    solucionTexto: `x = ${x}, y = ${y}`,
   }
 }
 
@@ -89,14 +81,6 @@ function generarClasificar() {
     n2 = n1
   }
 
-  const pasos = [
-    caso === 0
-      ? `Las pendientes son distintas (${m1} ≠ ${m2}): las rectas se cruzan en un solo punto.`
-      : caso === 1
-        ? `La pendiente es la misma (${m1}) pero el coeficiente de posición cambia (${n1} ≠ ${n2}): son paralelas.`
-        : `Pendiente y coeficiente de posición son iguales: son la misma recta.`,
-  ]
-
   return {
     id: crypto.randomUUID(),
     tipo: 'clasificar',
@@ -105,7 +89,6 @@ function generarClasificar() {
     opciones,
     params: { tipo: 'clasificar', m1, n1, m2, n2 },
     solucion: opciones[caso],
-    pasos,
   }
 }
 
@@ -154,14 +137,14 @@ function generarProblema() {
   const escenario = ESCENARIOS[entero(0, ESCENARIOS.length - 1)]
   const precioA = entero(2, 15)
   const precioB = entero(2, 15)
-  const total1 = escenario.coefA1 * precioA + escenario.coefB1 * precioB
-  const total2 = escenario.coefA2 * precioA + escenario.coefB2 * precioB
+  const total1 = (escenario.coefA1 * precioA + escenario.coefB1 * precioB) * 100
+  const total2 = (escenario.coefA2 * precioA + escenario.coefB2 * precioB) * 100
 
   const enunciado =
     `${nombrar(escenario.coefA1, escenario.itemA, escenario.itemAPlural)} y ` +
-    `${nombrar(escenario.coefB1, escenario.itemB, escenario.itemBPlural)} cuestan $${total1 * 100}. ` +
+    `${nombrar(escenario.coefB1, escenario.itemB, escenario.itemBPlural)} cuestan $${total1}. ` +
     `${nombrar(escenario.coefA2, escenario.itemA, escenario.itemAPlural)} y ` +
-    `${nombrar(escenario.coefB2, escenario.itemB, escenario.itemBPlural)} cuestan $${total2 * 100}. ` +
+    `${nombrar(escenario.coefB2, escenario.itemB, escenario.itemBPlural)} cuestan $${total2}. ` +
     `¿Cuánto cuesta cada ${escenario.itemA} y cada ${escenario.itemB}?`
 
   return {
@@ -173,14 +156,9 @@ function generarProblema() {
       { prefijo: `${capitalizar(escenario.itemA)} = $` },
       { prefijo: `${capitalizar(escenario.itemB)} = $` },
     ],
-    params: { tipo: 'problema' },
+    params: { tipo: 'problema', escenario, total1, total2 },
     solucion: [precioA * 100, precioB * 100],
-    pasos: [
-      `Llama a al precio de cada ${escenario.itemA} y b al precio de cada ${escenario.itemB}.`,
-      `${escenario.coefA1}a + ${escenario.coefB1}b = ${total1 * 100}`,
-      `${escenario.coefA2}a + ${escenario.coefB2}b = ${total2 * 100}`,
-      `Resolviendo: a = $${precioA * 100}, b = $${precioB * 100}`,
-    ],
+    solucionTexto: `${capitalizar(escenario.itemA)} = $${precioA * 100}, ${escenario.itemB} = $${precioB * 100}`,
   }
 }
 
@@ -195,6 +173,82 @@ const GENERADORES = {
 export function generar(tipoForzado) {
   const tipo = TIPOS.includes(tipoForzado) ? tipoForzado : TIPOS[entero(0, TIPOS.length - 1)]
   return GENERADORES[tipo]()
+}
+
+function pasosSustitucion(item) {
+  const { s, dTexto } = item.params
+  const [x] = item.solucion
+  return [
+    { texto: `La segunda ecuación ya dice cuánto vale y. Ponla dentro de la primera:`, valor: `x + (${dTexto}) = ${s}` },
+    { texto: 'Queda una sola letra. Despeja la x:', valor: x },
+    { texto: `Reemplaza la x en x + y = ${s} y escribe las dos respuestas:`, valor: item.solucion },
+  ]
+}
+
+function pasosReduccion(item) {
+  const { s, d } = item.params
+  const [x] = item.solucion
+  return [
+    { texto: 'Suma las dos ecuaciones: la y se cancela sola.', valor: `(x + y) + (x − y) = ${s} + ${d}` },
+    { texto: 'Queda 2x. Despeja la x:', valor: x },
+    { texto: `Reemplaza la x en x + y = ${s} y escribe las dos respuestas:`, valor: item.solucion },
+  ]
+}
+
+function pasosIgualacion(item) {
+  const { a, b } = item.params
+  const [x] = item.solucion
+  return [
+    { texto: 'Las dos ecuaciones dicen cuánto vale y: iguálalas entre sí.', valor: `x + ${a} = ${b}x` },
+    { texto: 'Junta las x de un lado y despeja:', valor: x },
+    { texto: `Reemplaza la x en y = ${b}x y escribe las dos respuestas:`, valor: item.solucion },
+  ]
+}
+
+function pasosClasificar(item) {
+  const { m1, n1, m2, n2 } = item.params
+  if (m1 !== m2) {
+    return [
+      { texto: 'Compara las pendientes:', valor: `${m1} ≠ ${m2}` },
+      { texto: 'Las rectas se cruzan en un solo punto, así que el sistema tiene:', valor: item.solucion },
+    ]
+  }
+  if (n1 !== n2) {
+    return [
+      { texto: 'La pendiente es la misma, pero el coeficiente de posición cambia:', valor: `${n1} ≠ ${n2}` },
+      { texto: 'Son rectas paralelas: nunca se tocan, así que el sistema queda:', valor: item.solucion },
+    ]
+  }
+  return [
+    { texto: 'Pendiente y coeficiente de posición son iguales:', valor: `y = ${m1}x ${formatearOrdenada(n1)}` },
+    { texto: 'Es la misma recta dibujada dos veces, así que el sistema tiene:', valor: item.solucion },
+  ]
+}
+
+function pasosProblema(item) {
+  const { escenario, total1, total2 } = item.params
+  const [precioA] = item.solucion
+  return [
+    {
+      texto: `Llama a al precio de cada ${escenario.itemA} y b al precio de cada ${escenario.itemB}. La primera compra dice:`,
+      valor: `${escenario.coefA1}a + ${escenario.coefB1}b = ${total1}`,
+    },
+    { texto: 'La segunda compra dice:', valor: `${escenario.coefA2}a + ${escenario.coefB2}b = ${total2}` },
+    { texto: `Resuelve el sistema. ¿Cuánto cuesta cada ${escenario.itemA}?`, valor: precioA },
+    { texto: 'Escribe los dos precios:', valor: item.solucion },
+  ]
+}
+
+const PASOS = {
+  sustitucion: pasosSustitucion,
+  reduccion: pasosReduccion,
+  igualacion: pasosIgualacion,
+  clasificar: pasosClasificar,
+  problema: pasosProblema,
+}
+
+export function pasos(item) {
+  return PASOS[item.tipo](item)
 }
 
 export function validar(item, respuesta) {

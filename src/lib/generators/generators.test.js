@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { formatearValor } from '../pasos'
 import * as m01 from './m01_signos'
 import * as m02 from './m02_fracciones'
 import * as m03 from './m03_distributiva'
@@ -640,6 +641,68 @@ describe('m08_despeje', () => {
   it('generar(tipoForzado) respeta el tipo pedido', () => {
     for (const tipo of ['despeje_entero', 'despeje_decimal', 'despeje_frac']) {
       expect(m08.generar(tipo).tipo).toBe(tipo)
+    }
+  })
+})
+
+describe('pasos(): contrato compartido por los 10 módulos', () => {
+  const MODULOS = [
+    ['m01', m01],
+    ['m02', m02],
+    ['m03', m03],
+    ['m04', m04],
+    ['m05', m05],
+    ['m06', m06],
+    ['m07', m07],
+    ['m08', m08],
+    ['m09', m09],
+    ['m10', m10],
+  ]
+
+  const CASOS = MODULOS.flatMap(([id, modulo]) =>
+    modulo.TIPOS.map((tipo) => [`${id}:${tipo}`, modulo, tipo]),
+  )
+
+  it.each(CASOS)('%s expone pasos() con 2 a 4 pasos con texto', (_nombre, modulo, tipo) => {
+    for (let i = 0; i < 30; i++) {
+      const item = modulo.generar(tipo)
+      const lista = modulo.pasos(item)
+      expect(lista.length).toBeGreaterThanOrEqual(2)
+      expect(lista.length).toBeLessThanOrEqual(4)
+      for (const paso of lista) {
+        expect(typeof paso.texto).toBe('string')
+        expect(paso.texto.length).toBeGreaterThan(0)
+        expect(paso.valor).toBeDefined()
+      }
+    }
+  })
+
+  it.each(CASOS)('%s cierra con el valor igual a item.solucion', (_nombre, modulo, tipo) => {
+    for (let i = 0; i < 30; i++) {
+      const item = modulo.generar(tipo)
+      const lista = modulo.pasos(item)
+      expect(lista[lista.length - 1].valor).toEqual(item.solucion)
+    }
+  })
+
+  it.each(CASOS)('%s deja un número en el penúltimo paso si hay 4 pasos', (_nombre, modulo, tipo) => {
+    for (let i = 0; i < 30; i++) {
+      const item = modulo.generar(tipo)
+      const lista = modulo.pasos(item)
+      if (lista.length === 4) {
+        expect(typeof lista[2].valor).toBe('number')
+      }
+    }
+  })
+
+  it.each(CASOS)('%s muestra todos sus pasos como texto no vacío', (_nombre, modulo, tipo) => {
+    for (let i = 0; i < 30; i++) {
+      const item = modulo.generar(tipo)
+      for (const paso of modulo.pasos(item)) {
+        const mostrado = formatearValor(item, paso.valor)
+        expect(typeof mostrado).toBe('string')
+        expect(mostrado.length).toBeGreaterThan(0)
+      }
     }
   })
 })

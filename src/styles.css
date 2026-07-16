@@ -299,12 +299,34 @@ button {
 .paso-a-paso {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 0.95rem;
   line-height: 1.6;
-  background: var(--azul-bg);
-  border-radius: var(--radio-chico);
-  padding: 12px var(--espacio);
+}
+
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paso-texto {
+  color: var(--soft);
+}
+
+.paso-valor {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.paso-blanco {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* Inputs */
@@ -740,6 +762,69 @@ button {
   fill: var(--ink);
   font-size: 15px;
   font-weight: 600;
+}
+
+/* Sistema de cajas: cada momento pedagógico tiene un símbolo y un borde fijos,
+   iguales a los del cuaderno impreso. El borde siempre va en --ink. */
+
+.caja {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: var(--radio-chico);
+  padding: var(--espacio);
+  background: var(--card);
+}
+
+.caja-titulo {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.caja-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.caja-practica {
+  border: 2.5px solid var(--ink);
+}
+
+.caja-ancla {
+  border: 3px double var(--ink);
+}
+
+/* Punto y guion: los bordes CSS solo saben hacer "dashed", así que el patrón
+   6 3 1 3 se dibuja con cuatro gradientes, uno por lado. */
+.caja-terminalo {
+  background-image:
+    repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 9px, var(--ink) 9px 10px, transparent 10px 13px),
+    repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 9px, var(--ink) 9px 10px, transparent 10px 13px),
+    repeating-linear-gradient(0deg, var(--ink) 0 6px, transparent 6px 9px, var(--ink) 9px 10px, transparent 10px 13px),
+    repeating-linear-gradient(0deg, var(--ink) 0 6px, transparent 6px 9px, var(--ink) 9px 10px, transparent 10px 13px);
+  background-size: 100% 2px, 100% 2px, 2px 100%, 2px 100%;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-repeat: no-repeat;
+}
+
+.caja-ejemplo {
+  border: 1px solid var(--ink);
+  border-left: 6px solid var(--ink);
+}
+
+.caja-error {
+  border: 2.5px dashed var(--ink);
+}
+
+.caja-cierre {
+  border: 4px double var(--ink);
+  background: color-mix(in srgb, var(--line) 40%, var(--card));
+}
+
+.caja-conexion {
+  border: 1.5px dotted var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

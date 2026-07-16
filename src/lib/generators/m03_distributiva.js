@@ -1,4 +1,4 @@
-const TIPOS = ['distributiva', 'orden_ops']
+export const TIPOS = ['distributiva', 'orden_ops']
 
 function entero(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min
@@ -15,7 +15,7 @@ function generarDistributiva() {
     campos: [{ sufijo: 'x +' }, { sufijo: '' }],
     params: { tipo: 'distributiva', k, c },
     solucion: [k, k * c],
-    pasos: [`${k}(x + ${c}) = ${k}·x + ${k}·${c}`, `Resultado: ${k}x + ${k * c}.`],
+    solucionTexto: `${k}x + ${k * c}`,
   }
 }
 
@@ -30,7 +30,6 @@ function generarOrdenOps() {
     input: 'num',
     params: { tipo: 'orden_ops', a, b, c },
     solucion: a + b * c,
-    pasos: [`Primero multiplica: ${b} · ${c} = ${b * c}.`, `Luego suma: ${a} + ${b * c} = ${a + b * c}.`],
   }
 }
 
@@ -42,6 +41,22 @@ const GENERADORES = {
 export function generar(tipoForzado) {
   const tipo = TIPOS.includes(tipoForzado) ? tipoForzado : TIPOS[entero(0, TIPOS.length - 1)]
   return GENERADORES[tipo]()
+}
+
+export function pasos(item) {
+  if (item.tipo === 'orden_ops') {
+    const { a, b, c } = item.params
+    return [
+      { texto: 'Primero multiplica:', valor: `${b} · ${c} = ${b * c}` },
+      { texto: `Luego suma ${a}:`, valor: item.solucion },
+    ]
+  }
+
+  const { k, c } = item.params
+  return [
+    { texto: `Multiplica ${k} por cada término de adentro:`, valor: `${k}·x + ${k}·${c}` },
+    { texto: 'Resultado:', valor: item.solucion },
+  ]
 }
 
 export function validar(item, respuesta) {

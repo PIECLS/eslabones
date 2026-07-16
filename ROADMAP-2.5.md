@@ -103,7 +103,27 @@ Estado por `(módulo, tipo)` en `escalera`, **reiniciado al comenzar cada sesió
 
 Textos exactos (no inventar variantes): nivel 0 → "Aún no. Mira el modelo:" · nivel 1 → "Vamos a terminarlo juntas. Los primeros pasos ya están:" · nivel 2 → "Míralo completo, paso por paso:".
 
-**Criterio de cierre F5:** escalera operativa en los 4 módulos ★ y en el resto; tests del scheduler de niveles (transiciones, desescalada, reset por sesión); `conApoyo` excluido del cálculo de dominio (test).
+### 5.3 Sistema de cajas compartido con el cuaderno (obligatorio)
+
+Las pantallas de práctica y andamiaje replican el lenguaje visual del cuaderno impreso *"Del número a la ecuación"*: cada tipo de momento pedagógico tiene un **símbolo fijo + un estilo de borde fijo**, idénticos a los del papel, para que la estudiante transfiera el código entre ambos medios sin aprenderlo dos veces.
+
+Define en `styles.css` las clases `.caja-*` (contenedor con borde, radio 8px, padding 16px, título con símbolo en peso 500) y úsalas así:
+
+| Clase | Símbolo + título | Borde | Se usa en |
+|-------|------------------|-------|-----------|
+| `.caja-practica` | ✎ Ahora tú | sólido grueso (2.5px) | contenedor del ítem en Practica y en sesión |
+| `.caja-ancla` | ◉ Mira el modelo | doble (double, 3px) | feedback nivel 0 de la escalera (el ancla con el error) |
+| `.caja-terminalo` | ◐ Termínalo tú | punto y guion (dashed 2px con dasharray 6 3 1 3 aprox.) | nivel 1 de la escalera |
+| `.caja-ejemplo` | Paso a paso | barra lateral izquierda sólida gruesa (6px) + borde fino | nivel 2 de la escalera |
+| `.caja-error` | ⚠ Encuentra el error | guiones cortos gruesos (dashed 2.5px, dasharray 4 4) | ítems tipo "encuentra el error" si se agregan; reservada |
+| `.caja-cierre` | ⚑ | doble grueso + fondo `--line` al 40% | pantalla de fin de sesión y resultado del simulacro |
+| `.caja-conexion` | ↩ | punteado fino (dotted 1.5px) | avisos de "vuelve al Módulo N" (sorpresas falladas, sugerencia de repaso) |
+
+Reglas: los títulos de caja usan exactamente los rótulos de la tabla (mismos textos que el cuaderno donde existan); el símbolo siempre antecede al título; una pantalla nunca muestra más de dos cajas a la vez; colores del contenido según los tokens existentes, el borde siempre en `--ink`.
+
+**Retroaplicación:** las pantallas ya construidas en 1.0 (Practica, feedback de error) se migran a estas clases en esta misma fase, para que la app nunca conviva con dos lenguajes visuales.
+
+**Criterio de cierre F5:** escalera operativa en los 4 módulos ★ y en el resto; tests del scheduler de niveles (transiciones, desescalada, reset por sesión); `conApoyo` excluido del cálculo de dominio (test); sistema de cajas aplicado en todas las pantallas de práctica, incluidas las de 1.0.
 
 ---
 
@@ -199,7 +219,7 @@ Sugerencia de foco próximo: Módulo {n} — {nombre}.
 - Los resultados **no** alimentan dominio ni agenda (el simulacro es autocalibración, no entrenamiento); se guardan en `simulacros` y aparecen en el espejo.
 
 ### 8.3 Pulido final
-Revisión de todos los textos nuevos (literales, breves, chileno neutro, sin exclamaciones), `prefers-reduced-motion` en todo lo nuevo, contraste AA, targets ≥44 px, README actualizado con las capacidades 2.0 y capturas.
+Revisión de todos los textos nuevos (literales, breves, chileno neutro, sin exclamaciones), `prefers-reduced-motion` en todo lo nuevo, contraste AA, targets ≥44 px, README actualizado con las capacidades 2.0 y capturas. Auditoría final del sistema de cajas (5.3): toda pantalla con contenido pedagógico usa una clase `.caja-*`; ninguna pantalla mezcla estilos fuera de la tabla.
 
 **Criterio de cierre F8:** espejo accesible por pulsación larga con informe copiable; simulacro completo jugable; simulacro excluido de dominio/agenda (test); deploy final.
 

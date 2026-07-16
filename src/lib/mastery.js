@@ -1,8 +1,14 @@
 const VENTANA = 10
 const UMBRAL_DOMINIO = 8
 
+// Un acierto logrado con los pasos servidos (escalera nivel 1) no demuestra dominio:
+// queda fuera de la ventana, aunque sí cuenta para la agenda de repaso.
+export function sinApoyo(intentos) {
+  return intentos.filter((intento) => !intento.conApoyo)
+}
+
 export function ultimosIntentos(intentos) {
-  return intentos.slice(-VENTANA)
+  return sinApoyo(intentos).slice(-VENTANA)
 }
 
 export function contarAciertosRecientes(intentos) {

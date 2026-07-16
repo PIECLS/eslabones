@@ -1,4 +1,4 @@
-const TIPOS = ['evaluar', 'sumar_letras']
+export const TIPOS = ['evaluar', 'sumar_letras']
 
 function entero(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min
@@ -15,11 +15,6 @@ function generarEvaluar() {
     input: 'num',
     params: { tipo: 'evaluar', a, b, v },
     solucion: a * v + b,
-    pasos: [
-      `Reemplaza x por ${v}: ${a}x + ${b} = ${a}·${v} + ${b}.`,
-      `${a}·${v} = ${a * v}.`,
-      `${a * v} + ${b} = ${a * v + b}.`,
-    ],
   }
 }
 
@@ -33,7 +28,6 @@ function generarSumarLetras() {
     input: 'num',
     params: { tipo: 'sumar_letras', cantidad },
     solucion: cantidad,
-    pasos: [`Cuenta cuántas x hay: ${cantidad}.`, `${expresion} = ${cantidad}x.`],
   }
 }
 
@@ -45,6 +39,23 @@ const GENERADORES = {
 export function generar(tipoForzado) {
   const tipo = TIPOS.includes(tipoForzado) ? tipoForzado : TIPOS[entero(0, TIPOS.length - 1)]
   return GENERADORES[tipo]()
+}
+
+export function pasos(item) {
+  if (item.tipo === 'evaluar') {
+    const { a, b, v } = item.params
+    return [
+      { texto: `La x es una caja que guarda ${v}. Reemplázala:`, valor: `${a}·${v} + ${b}` },
+      { texto: `Multiplica ${a} por ${v}:`, valor: `${a * v} + ${b}` },
+      { texto: 'Suma:', valor: item.solucion },
+    ]
+  }
+
+  const { cantidad } = item.params
+  return [
+    { texto: 'Cuenta cuántas x hay sumadas:', valor: cantidad },
+    { texto: 'Ese número es el coeficiente:', valor: item.solucion },
+  ]
 }
 
 export function validar(item, respuesta) {

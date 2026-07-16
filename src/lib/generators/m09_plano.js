@@ -1,4 +1,4 @@
-const TIPOS = ['ubicar_punto', 'tabla', 'leer_recta', 'despejar_y']
+export const TIPOS = ['ubicar_punto', 'tabla', 'leer_recta', 'despejar_y']
 
 function entero(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min
@@ -14,11 +14,7 @@ function generarUbicarPunto() {
     input: 'punto',
     params: { tipo: 'ubicar_punto', a, b },
     solucion: { x: a, y: b },
-    pasos: [
-      `Desde el origen (0,0), camina ${a} pasos hacia la derecha (eje x).`,
-      `Desde ahí, sube ${b} pasos (eje y).`,
-      `Llegas al punto (${a}, ${b}).`,
-    ],
+    solucionTexto: `(${a}, ${b})`,
   }
 }
 
@@ -34,7 +30,6 @@ function generarTabla() {
     input: 'num',
     params: { tipo: 'tabla', m, n, x },
     solucion: y,
-    pasos: [`Reemplaza x = ${x} en y = ${m}x + ${n}.`, `y = ${m}·${x} + ${n} = ${m * x} + ${n}`, `y = ${y}`],
   }
 }
 
@@ -51,10 +46,6 @@ function generarLeerRecta() {
     input: 'num',
     params: { tipo: 'leer_recta', m, n, incognita },
     solucion: incognita === 'm' ? m : n,
-    pasos:
-      incognita === 'm'
-        ? [`En y = ${m}x + ${n}, el número junto a la x es la pendiente.`, `m = ${m}`]
-        : [`En y = ${m}x + ${n}, el número solo (sin x) es el coeficiente de posición.`, `n = ${n}`],
   }
 }
 
@@ -71,11 +62,7 @@ function generarDespejarY() {
     prefijoGlobal: 'y = ',
     params: { tipo: 'despejar_y', a, c },
     solucion: [-a, c],
-    pasos: [
-      `${a === 1 ? 'x' : `${a}x`} + y = ${c}`,
-      `Resta ${a === 1 ? 'x' : `${a}x`} en ambos lados: y = ${c} − ${a === 1 ? 'x' : `${a}x`}`,
-      `Ordena: y = ${-a}x + ${c}`,
-    ],
+    solucionTexto: `y = ${-a}x + ${c}`,
   }
 }
 
@@ -89,6 +76,62 @@ const GENERADORES = {
 export function generar(tipoForzado) {
   const tipo = TIPOS.includes(tipoForzado) ? tipoForzado : TIPOS[entero(0, TIPOS.length - 1)]
   return GENERADORES[tipo]()
+}
+
+function pasosUbicarPunto(item) {
+  const { a, b } = item.params
+  return [
+    { texto: 'El primer número es el paso hacia la derecha (eje x):', valor: `${a} a la derecha` },
+    { texto: 'El segundo número es el paso hacia arriba (eje y):', valor: `${b} hacia arriba` },
+    { texto: 'Llegas al punto:', valor: item.solucion },
+  ]
+}
+
+function pasosTabla(item) {
+  const { m, n, x } = item.params
+  return [
+    { texto: `Reemplaza x por ${x} en la fórmula:`, valor: `y = ${m}·${x} + ${n}` },
+    { texto: 'Multiplica primero:', valor: `y = ${m * x} + ${n}` },
+    { texto: 'Suma:', valor: item.solucion },
+  ]
+}
+
+function pasosLeerRecta(item) {
+  const { m, n, incognita } = item.params
+  if (incognita === 'm') {
+    return [
+      { texto: `En y = ${m}x + ${n}, la pendiente es el número que acompaña a la x.`, valor: `${m}x` },
+      { texto: 'La pendiente es:', valor: item.solucion },
+    ]
+  }
+  return [
+    {
+      texto: `En y = ${m}x + ${n}, el coeficiente de posición es el número que va solo, sin x.`,
+      valor: `${n}`,
+    },
+    { texto: 'El coeficiente de posición es:', valor: item.solucion },
+  ]
+}
+
+function pasosDespejarY(item) {
+  const { a, c } = item.params
+  const termino = a === 1 ? 'x' : `${a}x`
+  return [
+    { texto: 'La ecuación de partida es:', valor: `${termino} + y = ${c}` },
+    { texto: `Resta ${termino} en los dos lados para dejar la y sola:`, valor: `y = ${c} − ${termino}` },
+    { texto: 'Ordena: primero el término con x, después el número:', valor: item.solucion },
+  ]
+}
+
+const PASOS = {
+  ubicar_punto: pasosUbicarPunto,
+  tabla: pasosTabla,
+  leer_recta: pasosLeerRecta,
+  despejar_y: pasosDespejarY,
+}
+
+export function pasos(item) {
+  return PASOS[item.tipo](item)
 }
 
 export function validar(item, respuesta) {

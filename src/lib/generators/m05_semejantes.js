@@ -1,3 +1,5 @@
+export const TIPOS = ['reducir']
+
 function entero(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
@@ -47,20 +49,26 @@ function generarReducir() {
     campos: [{ sufijo: 'x' }, { sufijo: '' }],
     params: { terminos },
     solucion: [coefX, constante],
-    pasos: [
-      `Agrupa los términos con x: ${formatearExpresion([terminos[0], terminos[2]])}`,
-      `Agrupa los términos libres: ${formatearExpresion([terminos[1], terminos[3]])}`,
-      `Reduce cada grupo: ${coefX}x y ${constante}`,
-      `Resultado: ${formatearExpresion([
-        { valor: coefX, esX: true },
-        { valor: constante, esX: false },
-      ])}`,
-    ],
+    solucionTexto: formatearExpresion([
+      { valor: coefX, esX: true },
+      { valor: constante, esX: false },
+    ]),
   }
 }
 
 export function generar(_tipoForzado) {
   return generarReducir()
+}
+
+export function pasos(item) {
+  const { terminos } = item.params
+  const [coefX] = item.solucion
+  return [
+    { texto: 'Junta los términos con x:', valor: formatearExpresion([terminos[0], terminos[2]]) },
+    { texto: 'Junta los términos libres:', valor: formatearExpresion([terminos[1], terminos[3]]) },
+    { texto: 'Reduce el grupo de la x. ¿Cuánto queda?', valor: coefX },
+    { texto: 'Escribe la expresión completa:', valor: item.solucion },
+  ]
 }
 
 export function validar(item, respuesta) {
