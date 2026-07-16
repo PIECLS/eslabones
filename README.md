@@ -1,5 +1,7 @@
 # Eslabones
 
+**App publicada:** https://piecls.github.io/eslabones/
+
 Laboratorio de álgebra manipulable — práctica de matemática para I° Medio, complemento digital del cuaderno *"Del número a la ecuación"*.
 
 Cada concepto algebraico tiene un modelo concreto (balanza, rectángulo de área, cuadrado del binomio, plano cartesiano) y la retroalimentación ante un error nunca dice solo "incorrecto": muestra ese modelo renderizado con los números del ejercicio, para que se vea qué se rompió.
@@ -17,21 +19,14 @@ npm run build     # build de producción a dist/
 
 ## Publicar en GitHub Pages
 
-Este entorno no tiene `gh` CLI instalado, así que la creación del repo remoto es manual:
+El repo remoto es https://github.com/PIECLS/eslabones (rama `main`). Para publicar una actualización:
 
-1. Crear un repositorio vacío y público en GitHub: https://github.com/new → nombre `eslabones`.
-2. Conectar el remoto y subir el historial local:
-   ```bash
-   git remote add origin https://github.com/redeus99/eslabones.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. Publicar el build en la rama `gh-pages`:
-   ```bash
-   npm run deploy
-   ```
-4. En GitHub → Settings → Pages, confirmar que la fuente sea la rama `gh-pages`.
-5. La app queda accesible en `https://redeus99.github.io/eslabones/`.
+```bash
+git push                # sube los commits a main
+npm run deploy          # build + publica dist/ en la rama gh-pages
+```
+
+GitHub Pages sirve desde la rama `gh-pages`. La app queda accesible en `https://piecls.github.io/eslabones/`.
 
 ## Estado
 
