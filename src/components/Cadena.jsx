@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { CADENA } from '../lib/cadena'
 import { obtenerProgreso, borrarTodoElAvance } from '../lib/storage'
+import { usePerfil } from '../lib/PerfilContext'
 
-export default function Cadena({ onAbrirModulo }) {
+export default function Cadena({ onAbrirModulo, onCambiarPerfil }) {
+  const perfil = usePerfil()
   const [estados, setEstados] = useState({})
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false)
 
@@ -11,7 +13,7 @@ export default function Cadena({ onAbrirModulo }) {
     async function cargar() {
       const entradas = await Promise.all(
         CADENA.map(async (modulo) => {
-          const progreso = await obtenerProgreso(modulo.id)
+          const progreso = await obtenerProgreso(perfil.id, modulo.id)
           return [modulo.id, progreso.estado]
         }),
       )
@@ -21,10 +23,10 @@ export default function Cadena({ onAbrirModulo }) {
     return () => {
       cancelado = true
     }
-  }, [])
+  }, [perfil.id])
 
   async function confirmarBorrado() {
-    await borrarTodoElAvance()
+    await borrarTodoElAvance(perfil.id)
     setEstados(Object.fromEntries(CADENA.map((modulo) => [modulo.id, 'nuevo'])))
     setConfirmandoBorrado(false)
   }
@@ -32,6 +34,7 @@ export default function Cadena({ onAbrirModulo }) {
   return (
     <div className="pantalla">
       <h1 className="pantalla-titulo">Eslabones</h1>
+      <p className="pantalla-subtitulo">Practicando: {perfil.nombre}</p>
       <ul className="lista-eslabones">
         {CADENA.map((modulo) => (
           <li key={modulo.id}>
@@ -60,9 +63,14 @@ export default function Cadena({ onAbrirModulo }) {
             </button>
           </div>
         ) : (
-          <button className="boton boton-ghost" onClick={() => setConfirmandoBorrado(true)}>
-            Borrar mi avance
-          </button>
+          <div className="fila-botones">
+            <button className="boton boton-ghost" onClick={() => setConfirmandoBorrado(true)}>
+              Borrar mi avance
+            </button>
+            <button className="boton boton-ghost" onClick={onCambiarPerfil}>
+              Cambiar de estudiante
+            </button>
+          </div>
         )}
       </div>
     </div>

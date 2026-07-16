@@ -3,27 +3,28 @@ import { calcularEstado } from './mastery'
 
 const PREFIJO = 'eslabones:'
 
-function claveModulo(moduloId) {
-  return `${PREFIJO}${moduloId}`
+function claveModulo(perfilId, moduloId) {
+  return `${PREFIJO}${perfilId}:${moduloId}`
 }
 
-export async function obtenerProgreso(moduloId) {
-  const guardado = await get(claveModulo(moduloId))
+export async function obtenerProgreso(perfilId, moduloId) {
+  const guardado = await get(claveModulo(perfilId, moduloId))
   return guardado ?? { intentos: [], estado: 'nuevo' }
 }
 
-export async function registrarIntento(moduloId, { tipo, correcto }) {
-  const progreso = await obtenerProgreso(moduloId)
-  const intentos = [...progreso.intentos, { ts: Date.now(), tipo, correcto }]
+export async function registrarIntento(perfilId, moduloId, intentoParcial) {
+  const progreso = await obtenerProgreso(perfilId, moduloId)
+  const intentos = [...progreso.intentos, { ts: Date.now(), ...intentoParcial }]
   const actualizado = { intentos, estado: calcularEstado(intentos) }
-  await set(claveModulo(moduloId), actualizado)
+  await set(claveModulo(perfilId, moduloId), actualizado)
   return actualizado
 }
 
-export async function borrarTodoElAvance() {
+export async function borrarTodoElAvance(perfilId) {
   const todasLasClaves = await keys()
-  const clavesEslabones = todasLasClaves.filter(
-    (clave) => typeof clave === 'string' && clave.startsWith(PREFIJO),
+  const prefijoPerfil = `${PREFIJO}${perfilId}:`
+  const clavesDelPerfil = todasLasClaves.filter(
+    (clave) => typeof clave === 'string' && clave.startsWith(prefijoPerfil),
   )
-  await Promise.all(clavesEslabones.map((clave) => del(clave)))
+  await Promise.all(clavesDelPerfil.map((clave) => del(clave)))
 }

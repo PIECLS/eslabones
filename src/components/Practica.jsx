@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { registrarIntento, obtenerProgreso } from '../lib/storage'
+import { usePerfil } from '../lib/PerfilContext'
 import NumInput from './inputs/NumInput.jsx'
 import PolyInput from './inputs/PolyInput.jsx'
 import OpcionInput from './inputs/OpcionInput.jsx'
@@ -15,6 +16,7 @@ function respuestaIncompleta(item, respuesta) {
 }
 
 export default function Practica({ moduloId, generador, Ancla }) {
+  const perfil = usePerfil()
   const [item, setItem] = useState(() => generador.generar())
   const [respuesta, setRespuesta] = useState(null)
   const [resultado, setResultado] = useState(null)
@@ -23,7 +25,7 @@ export default function Practica({ moduloId, generador, Ancla }) {
 
   useEffect(() => {
     let cancelado = false
-    obtenerProgreso(moduloId).then((p) => {
+    obtenerProgreso(perfil.id, moduloId).then((p) => {
       if (cancelado) return
       const ultimos = p.intentos.slice(-10)
       setProgreso({ aciertos: ultimos.filter((i) => i.correcto).length, total: ultimos.length })
@@ -31,7 +33,7 @@ export default function Practica({ moduloId, generador, Ancla }) {
     return () => {
       cancelado = true
     }
-  }, [moduloId])
+  }, [perfil.id, moduloId])
 
   function nuevoItem(tipoForzado) {
     setItem(generador.generar(tipoForzado))
@@ -42,7 +44,7 @@ export default function Practica({ moduloId, generador, Ancla }) {
 
   async function comprobar() {
     const evaluacion = generador.validar(item, respuesta)
-    const actualizado = await registrarIntento(moduloId, {
+    const actualizado = await registrarIntento(perfil.id, moduloId, {
       tipo: item.tipo,
       correcto: evaluacion.correcto,
     })
